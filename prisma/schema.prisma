@@ -18,3 +18,10 @@ model User {
   senha String
   createdAt DateTime @default(now())
 }
+
+model Post {
+  id Int @id @default(autoincrement())
+  titulo String
+  conteudo String
+  imagem String
+}
