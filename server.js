@@ -12,8 +12,22 @@ app.get("/post", (req, res) => {
   res.sendFile(process.cwd() + "/pagina/post.html");
 });
 
-app.get("/usuarios", (req, res) => {
-  res.sendFile(process.cwd() + "/pagina/usuarios.html");
+app.get("/post-view", (req, res) => {
+  res.sendFile(process.cwd() + "/pagina/post-view.html");
+});
+
+app.get("/posts/:id", async (req, res) => {
+  const { id } = req.params;
+
+  const post = await prisma.post.findUnique({
+    where: { id: Number(id) },
+  });
+
+  if (!post) {
+    return res.status(404).json({ error: "Post não encontrado" });
+  }
+
+  res.json(post);
 });
 
 app.get("/posts", async (req, res) => {

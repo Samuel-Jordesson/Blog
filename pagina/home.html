@@ -181,12 +181,14 @@
 </div>
 
 <script>
+    
   const API = 'http://localhost:3000'
   document.getElementById('year').textContent = new Date().getFullYear()
 
   function truncate(str, n) {
     return str && str.length > n ? str.slice(0, n) + '…' : (str || '')
   }
+
 
   function formatDate(str) {
     if (!str) return ''
@@ -224,50 +226,59 @@
           </div>
           <h2 class="text-4xl md:text-6xl font-black leading-tight mb-6">${p.titulo}</h2>
           <p class="text-lg text-slate-300 mb-8 max-w-xl font-light leading-relaxed">${truncate(p.conteudo, 180)}</p>
-          <button class="group flex items-center gap-3 bg-white text-black px-8 py-4 rounded-lg font-bold hover:bg-primary hover:text-white transition-all">
-            Ler matéria completa
-            <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
-          </button>
+          <button onclick="abrirPost(${p.id})"
+  class="group flex items-center gap-3 bg-white text-black px-8 py-4 rounded-lg font-bold hover:bg-primary hover:text-white transition-all">
+  Ler matéria completa
+  <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
         </div>
       </div>`
   }
 
   // ── GRID — posts restantes, layout exato do template ──
-  function buildGrid(posts) {
-    const rest = posts.slice(1)
-    const section = document.getElementById('posts-section')
-    const grid = document.getElementById('posts-grid')
-    const countEl = document.getElementById('posts-count')
+function buildGrid(posts) {
+  const rest = posts.slice(1)
+  const section = document.getElementById('posts-section')
+  const grid = document.getElementById('posts-grid')
+  const countEl = document.getElementById('posts-count')
 
-    if (!rest.length) { section.style.display = 'none'; return }
+  if (!rest.length) { section.style.display = 'none'; return }
 
-    countEl.textContent = `${rest.length} publicaç${rest.length === 1 ? 'ão' : 'ões'}`
-    section.style.display = 'block'
+  countEl.textContent = `${rest.length} publicaç${rest.length === 1 ? 'ão' : 'ões'}`
+  section.style.display = 'block'
 
-    grid.innerHTML = rest.map((p, i) => {
-      const thumbHtml = p.imagem
-        ? `<div class="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-500" style="background-image: url('${p.imagem}')"></div>`
-        : `<div class="w-full h-full flex items-center justify-center text-slate-700 text-4xl">📰</div>`
+  grid.innerHTML = rest.map((p, i) => {
+    const thumbHtml = p.imagem
+      ? `<div class="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-500" style="background-image: url('${p.imagem}')"></div>`
+      : `<div class="w-full h-full flex items-center justify-center text-slate-700 text-4xl">📰</div>`
 
-      return `
-        <div class="flex flex-col group cursor-pointer animate-fade-up" style="animation-delay: ${i * 0.07}s">
-          <div class="aspect-[16/10] overflow-hidden rounded-lg mb-4 bg-surface-dark">
-            ${thumbHtml}
-          </div>
-          <div class="flex flex-col gap-3">
-            <span class="text-primary text-[10px] uppercase tracking-widest font-bold">Publicação</span>
-            <h4 class="text-xl font-bold leading-snug group-hover:text-primary transition-colors">${p.titulo}</h4>
-            <p class="text-slate-400 text-sm line-clamp-2 font-light leading-relaxed">${truncate(p.conteudo, 140)}</p>
-            <div class="flex items-center gap-4 mt-2">
-              <div class="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
-                <span class="material-symbols-outlined text-[14px]">calendar_today</span>
-              </div>
-              <span class="text-xs text-slate-500">${formatDate(p.createdAt)}</span>
+    return `
+      <div onclick="abrirPost(${p.id})"
+           class="flex flex-col group cursor-pointer animate-fade-up"
+           style="animation-delay: ${i * 0.07}s">
+
+        <div class="aspect-[16/10] overflow-hidden rounded-lg mb-4 bg-surface-dark">
+          ${thumbHtml}
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <span class="text-primary text-[10px] uppercase tracking-widest font-bold">Publicação</span>
+          <h4 class="text-xl font-bold leading-snug group-hover:text-primary transition-colors">${p.titulo}</h4>
+          <p class="text-slate-400 text-sm line-clamp-2 font-light leading-relaxed">${truncate(p.conteudo, 140)}</p>
+          <div class="flex items-center gap-4 mt-2">
+            <div class="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[14px]">calendar_today</span>
             </div>
+            <span class="text-xs text-slate-500">${formatDate(p.createdAt)}</span>
           </div>
-        </div>`
-    }).join('')
-  }
+        </div>
+      </div>`
+  }).join('')
+}
+
+function abrirPost(id) {
+  window.location.href = `/post-view?id=${id}`;
+}
 
   // ── LOAD ──
   async function carregarPosts() {
