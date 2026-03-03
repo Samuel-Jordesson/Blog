@@ -512,134 +512,151 @@
   </div>
 
   <script>
-    const API = 'http://localhost:3000'
+  // Roda antes de qualquer coisa
+  const token = localStorage.getItem('token')
+  if (!token) window.location.href = '/login'
+</script>
 
-    function abrirModal() {
-      document.getElementById('modal-overlay').classList.add('open')
-      document.getElementById('f-name').focus()
+  <script>
+  const API = 'http://localhost:3000'
+
+  function authHeaders() {
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${localStorage.getItem('token')}`
+    }
+  }
+
+  function abrirModal() {
+    document.getElementById('modal-overlay').classList.add('open')
+    document.getElementById('f-name').focus()
+  }
+
+  function fecharModal() {
+    document.getElementById('modal-overlay').classList.remove('open')
+    document.getElementById('toast').className = 'toast'
+  }
+
+  function fecharModalFora(e) {
+    if (e.target === document.getElementById('modal-overlay')) fecharModal()
+  }
+
+  function showToast(msg, tipo) {
+    const t = document.getElementById('toast')
+    t.textContent = msg
+    t.className = 'toast ' + tipo
+  }
+
+  function renderUsers(users) {
+    const grid = document.getElementById('user-grid')
+    const count = document.getElementById('count')
+    count.textContent = users.length + (users.length === 1 ? ' usuário' : ' usuários')
+
+    if (users.length === 0) {
+      grid.innerHTML = '<div class="empty">Nenhum usuário cadastrado ainda.</div>'
+      return
     }
 
-    function fecharModal() {
-      document.getElementById('modal-overlay').classList.remove('open')
-      document.getElementById('toast').className = 'toast'
-    }
-
-    function fecharModalFora(e) {
-      if (e.target === document.getElementById('modal-overlay')) fecharModal()
-    }
-
-    function showToast(msg, tipo) {
-      const t = document.getElementById('toast')
-      t.textContent = msg
-      t.className = 'toast ' + tipo
-    }
-
-    function renderUsers(users) {
-      const grid = document.getElementById('user-grid')
-      const count = document.getElementById('count')
-      count.textContent = users.length + (users.length === 1 ? ' usuário' : ' usuários')
-
-      if (users.length === 0) {
-        grid.innerHTML = '<div class="empty">Nenhum usuário cadastrado ainda.</div>'
-        return
-      }
-
-      grid.innerHTML = users.map((u, i) => `
-        <div class="user-card" style="animation-delay:${i * 0.05}s">
-          <button class="delete-btn" onclick="deletarUsuario(${u.id}, this)">✕ Deletar</button>
-          <div class="avatar">${(u.name || '?')[0].toUpperCase()}</div>
-          <div class="user-info">
-            <div class="user-name">${u.name || '—'}</div>
-            <div class="user-meta">
-              <span>${u.email}</span>
-              <span>${u.numero}</span>
-            </div>
+    grid.innerHTML = users.map((u, i) => `
+      <div class="user-card" style="animation-delay:${i * 0.05}s">
+        <button class="delete-btn" onclick="deletarUsuario(${u.id}, this)">✕ Deletar</button>
+        <div class="avatar">${(u.name || '?')[0].toUpperCase()}</div>
+        <div class="user-info">
+          <div class="user-name">${u.name || '—'}</div>
+          <div class="user-meta">
+            <span>${u.email}</span>
+            <span>${u.numero}</span>
           </div>
         </div>
-      `).join('')
+      </div>
+    `).join('')
+  }
+
+  async function deletarUsuario(id, btn) {
+    if (!confirm('Deletar este usuário?')) return
+    btn.disabled = true
+    btn.textContent = '...'
+    try {
+      const res = await fetch(`${API}/users/${id}`, {
+        method: 'DELETE',
+        headers: authHeaders()  // ← token aqui
+      })
+      if (!res.ok) throw new Error()
+      const card = btn.closest('.user-card')
+      card.style.transition = 'opacity 0.3s, transform 0.3s'
+      card.style.opacity = '0'
+      card.style.transform = 'translateX(-20px)'
+      setTimeout(() => {
+        card.remove()
+        const remaining = document.querySelectorAll('.user-card').length
+        document.getElementById('count').textContent = remaining + (remaining === 1 ? ' usuário' : ' usuários')
+      }, 300)
+    } catch {
+      btn.disabled = false
+      btn.textContent = '✕ Deletar'
+      alert('Erro ao deletar.')
+    }
+  }
+
+  async function carregarUsuarios() {
+    const grid = document.getElementById('user-grid')
+    grid.innerHTML = '<div class="empty"><span class="spinning">◌</span> Carregando...</div>'
+    try {
+      const res = await fetch(`${API}/users`, {
+        headers: authHeaders()  // ← token aqui
+      })
+      if (!res.ok) throw new Error()
+      const users = await res.json()
+      renderUsers(users)
+    } catch {
+      grid.innerHTML = '<div class="empty">Erro ao carregar. Servidor online?</div>'
+    }
+  }
+
+  async function cadastrar() {
+    const name   = document.getElementById('f-name').value.trim()
+    const numero = document.getElementById('f-numero').value.trim()
+    const email  = document.getElementById('f-email').value.trim()
+    const senha  = document.getElementById('f-senha').value
+
+    if (!name || !numero || !email || !senha) {
+      return showToast('Preencha todos os campos.', 'err')
     }
 
-    async function deletarUsuario(id, btn) {
-      if (!confirm('Deletar este usuário?')) return
-      btn.disabled = true
-      btn.textContent = '...'
-      try {
-        const res = await fetch(`${API}/users/${id}`, { method: 'DELETE' })
-        if (!res.ok) throw new Error()
-        const card = btn.closest('.user-card')
-        card.style.transition = 'opacity 0.3s, transform 0.3s'
-        card.style.opacity = '0'
-        card.style.transform = 'translateX(-20px)'
-        setTimeout(() => {
-          card.remove()
-          const remaining = document.querySelectorAll('.user-card').length
-          document.getElementById('count').textContent = remaining + (remaining === 1 ? ' usuário' : ' usuários')
-        }, 300)
-      } catch {
-        btn.disabled = false
-        btn.textContent = '✕ Deletar'
-        alert('Erro ao deletar.')
+    const btn = document.getElementById('submit-btn')
+    btn.disabled = true
+    btn.textContent = 'ENVIANDO...'
+
+    try {
+      const res = await fetch(`${API}/users`, {
+        method: 'POST',
+        headers: authHeaders(),  // ← token aqui
+        body: JSON.stringify({ name, numero, email, senha })
+      })
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.message || 'Erro no servidor.')
       }
+
+      showToast('Usuário cadastrado com sucesso!', 'ok')
+      document.getElementById('f-name').value = ''
+      document.getElementById('f-numero').value = ''
+      document.getElementById('f-email').value = ''
+      document.getElementById('f-senha').value = ''
+
+      setTimeout(() => { fecharModal(); carregarUsuarios() }, 1200)
+    } catch (e) {
+      showToast(e.message || 'Erro ao cadastrar.', 'err')
+    } finally {
+      btn.disabled = false
+      btn.textContent = 'CADASTRAR'
     }
+  }
 
-    async function carregarUsuarios() {
-      const grid = document.getElementById('user-grid')
-      grid.innerHTML = '<div class="empty"><span class="spinning">◌</span> Carregando...</div>'
-      try {
-        const res = await fetch(`${API}/users`)
-        if (!res.ok) throw new Error()
-        const users = await res.json()
-        renderUsers(users)
-      } catch {
-        grid.innerHTML = '<div class="empty">Erro ao carregar. Servidor online?</div>'
-      }
-    }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal() })
 
-    async function cadastrar() {
-      const name   = document.getElementById('f-name').value.trim()
-      const numero = document.getElementById('f-numero').value.trim()
-      const email  = document.getElementById('f-email').value.trim()
-      const senha  = document.getElementById('f-senha').value
-
-      if (!name || !numero || !email || !senha) {
-        return showToast('Preencha todos os campos.', 'err')
-      }
-
-      const btn = document.getElementById('submit-btn')
-      btn.disabled = true
-      btn.textContent = 'ENVIANDO...'
-
-      try {
-        const res = await fetch(`${API}/users`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, numero, email, senha })
-        })
-
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}))
-          throw new Error(err.message || 'Erro no servidor.')
-        }
-
-        showToast('Usuário cadastrado com sucesso!', 'ok')
-        document.getElementById('f-name').value = ''
-        document.getElementById('f-numero').value = ''
-        document.getElementById('f-email').value = ''
-        document.getElementById('f-senha').value = ''
-
-        setTimeout(() => { fecharModal(); carregarUsuarios() }, 1200)
-      } catch (e) {
-        showToast(e.message || 'Erro ao cadastrar.', 'err')
-      } finally {
-        btn.disabled = false
-        btn.textContent = 'CADASTRAR'
-      }
-    }
-
-    // Fechar modal com ESC
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal() })
-
-    carregarUsuarios()
-  </script>
+  carregarUsuarios()
+</script>
 </body>
 </html>

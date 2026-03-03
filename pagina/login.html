@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — O Diário</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: { primary: '#c73f1a', 'background-dark': '#0A0A0A', 'surface-dark': '#1A1714' },
+          fontFamily: { display: ['Work Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background-dark font-display text-slate-100 min-h-screen flex items-center justify-center px-4">
+
+  <div class="w-full max-w-md">
+
+    <!-- LOGO -->
+    <div class="text-center mb-10">
+      <div class="flex items-center justify-center gap-3 mb-2">
+        <span class="material-symbols-outlined text-primary text-4xl">newspaper</span>
+        <span class="text-3xl font-black tracking-tighter uppercase">O Diário</span>
+      </div>
+      <p class="text-slate-500 text-sm">Painel administrativo</p>
+    </div>
+
+    <!-- CARD -->
+    <div class="bg-surface-dark border border-white/10 rounded-xl p-8">
+
+      <!-- TABS -->
+      <div class="flex mb-8 border-b border-white/10">
+        <button onclick="setTab('login')" id="tab-login"
+          class="flex-1 pb-3 text-sm font-bold text-slate-100 border-b-2 border-primary transition-colors">
+          Entrar
+        </button>
+        <button onclick="setTab('register')" id="tab-register"
+          class="flex-1 pb-3 text-sm font-bold text-slate-500 border-b-2 border-transparent transition-colors hover:text-slate-300">
+          Criar conta
+        </button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="form-login">
+        <div class="flex flex-col gap-5">
+          <div>
+            <label class="text-xs uppercase tracking-widest text-slate-500 mb-2 block">E-mail</label>
+            <input id="login-email" type="email" placeholder="seu@email.com"
+              class="w-full bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:outline-none placeholder:text-slate-600"/>
+          </div>
+          <div>
+            <label class="text-xs uppercase tracking-widest text-slate-500 mb-2 block">Senha</label>
+            <input id="login-senha" type="password" placeholder="••••••••"
+              class="w-full bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:outline-none placeholder:text-slate-600"/>
+          </div>
+          <button onclick="fazerLogin()"
+            class="w-full bg-primary hover:bg-primary/90 text-white py-3 rounded-lg font-bold text-sm transition-all mt-2">
+            Entrar
+          </button>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="form-register" style="display:none">
+        <div class="flex flex-col gap-5">
+          <div>
+            <label class="text-xs uppercase tracking-widest text-slate-500 mb-2 block">Nome</label>
+            <input id="reg-name" type="text" placeholder="Seu nome"
+              class="w-full bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:outline-none placeholder:text-slate-600"/>
+          </div>
+          <div>
+            <label class="text-xs uppercase tracking-widest text-slate-500 mb-2 block">E-mail</label>
+            <input id="reg-email" type="email" placeholder="seu@email.com"
+              class="w-full bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:outline-none placeholder:text-slate-600"/>
+          </div>
+          <div>
+            <label class="text-xs uppercase tracking-widest text-slate-500 mb-2 block">Número</label>
+            <input id="reg-numero" type="tel" placeholder="(11) 99999-9999"
+              class="w-full bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:outline-none placeholder:text-slate-600"/>
+          </div>
+          <div>
+            <label class="text-xs uppercase tracking-widest text-slate-500 mb-2 block">Senha</label>
+            <input id="reg-senha" type="password" placeholder="••••••••"
+              class="w-full bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:outline-none placeholder:text-slate-600"/>
+          </div>
+          <button onclick="fazerRegistro()"
+            class="w-full bg-primary hover:bg-primary/90 text-white py-3 rounded-lg font-bold text-sm transition-all mt-2">
+            Criar conta
+          </button>
+        </div>
+      </div>
+
+      <!-- TOAST -->
+      <div id="toast" class="mt-5 hidden text-sm px-4 py-3 rounded-lg border"></div>
+
+    </div>
+
+    <p class="text-center text-slate-600 text-xs mt-6">
+      <a href="/" class="hover:text-slate-400 transition-colors">← Voltar ao portal</a>
+    </p>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3000'
+
+    function setTab(tab) {
+      document.getElementById('form-login').style.display    = tab === 'login'    ? 'block' : 'none'
+      document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none'
+      document.getElementById('tab-login').className    = `flex-1 pb-3 text-sm font-bold border-b-2 transition-colors ${tab === 'login'    ? 'text-slate-100 border-primary' : 'text-slate-500 border-transparent hover:text-slate-300'}`
+      document.getElementById('tab-register').className = `flex-1 pb-3 text-sm font-bold border-b-2 transition-colors ${tab === 'register' ? 'text-slate-100 border-primary' : 'text-slate-500 border-transparent hover:text-slate-300'}`
+      document.getElementById('toast').classList.add('hidden')
+    }
+
+    function showToast(msg, tipo) {
+      const t = document.getElementById('toast')
+      t.textContent = msg
+      t.className = `mt-5 text-sm px-4 py-3 rounded-lg border ${
+        tipo === 'ok'
+          ? 'bg-green-950 border-green-800 text-green-400'
+          : 'bg-red-950 border-red-900 text-red-400'
+      }`
+    }
+
+    async function fazerLogin() {
+      const email = document.getElementById('login-email').value.trim()
+      const senha = document.getElementById('login-senha').value
+      if (!email || !senha) return showToast('Preencha todos os campos.', 'err')
+
+      try {
+        const res = await fetch(`${API}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, senha })
+        })
+        const data = await res.json()
+        if (!res.ok) return showToast(data.error || 'Erro ao entrar.', 'err')
+
+        // Salva token e redireciona
+        localStorage.setItem('token', data.token)
+        localStorage.setItem('user', JSON.stringify(data.user))
+        showToast('Login realizado! Redirecionando...', 'ok')
+        setTimeout(() => window.location.href = '/post', 1000)
+      } catch {
+        showToast('Erro ao conectar ao servidor.', 'err')
+      }
+    }
+
+    async function fazerRegistro() {
+      const name   = document.getElementById('reg-name').value.trim()
+      const email  = document.getElementById('reg-email').value.trim()
+      const numero = document.getElementById('reg-numero').value.trim()
+      const senha  = document.getElementById('reg-senha').value
+      if (!name || !email || !numero || !senha) return showToast('Preencha todos os campos.', 'err')
+
+      try {
+        const res = await fetch(`${API}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, numero, senha })
+        })
+        const data = await res.json()
+        if (!res.ok) return showToast(data.error || 'Erro ao criar conta.', 'err')
+
+        localStorage.setItem('token', data.token)
+        localStorage.setItem('user', JSON.stringify(data.user))
+        showToast('Conta criada! Redirecionando...', 'ok')
+        setTimeout(() => window.location.href = '/post', 1000)
+      } catch {
+        showToast('Erro ao conectar ao servidor.', 'err')
+      }
+    }
+
+    // Enter para submeter
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const loginVisible = document.getElementById('form-login').style.display !== 'none'
+        loginVisible ? fazerLogin() : fazerRegistro()
+      }
+    })
+
+    // Se já logado, redireciona direto
+    if (localStorage.getItem('token')) window.location.href = '/post'
+  </script>
+</body>
+</html>
