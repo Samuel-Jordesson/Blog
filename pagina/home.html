@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>O Diário</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#c73f1a",
+          "background-light": "#f8f6f6",
+          "background-dark": "#0A0A0A",
+          "surface-dark": "#1A1714",
+        },
+        fontFamily: { "display": ["Work Sans", "sans-serif"] },
+        borderRadius: {
+          "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"
+        },
+      },
+    },
+  }
+</script>
+<style>
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .animate-ticker { animation: ticker 32s linear infinite; }
+  .animate-fade-up { animation: fadeUp 0.4s ease both; }
+  .spinning { animation: spin 1s linear infinite; display: inline-block; }
+</style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 transition-colors duration-300">
+<div class="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+
+<!-- ── HEADER ── -->
+<header class="sticky top-0 z-50 w-full border-b border-white/10 bg-background-dark/80 backdrop-blur-md px-6 md:px-20 py-4">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center gap-12">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary text-3xl">newspaper</span>
+        <h1 class="text-xl font-black tracking-tighter uppercase">O Diário</h1>
+      </div>
+      <nav class="hidden md:flex items-center gap-8">
+        <a class="text-sm font-medium text-slate-100 border-b border-primary pb-0.5" href="/">Início</a>
+        <a class="text-sm font-medium hover:text-primary transition-colors" href="#">Política</a>
+        <a class="text-sm font-medium hover:text-primary transition-colors" href="#">Economia</a>
+        <a class="text-sm font-medium hover:text-primary transition-colors" href="#">Tecnologia</a>
+        <a class="text-sm font-medium hover:text-primary transition-colors" href="#">Cultura</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-6">
+      <div class="relative group hidden sm:block">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+        <input class="bg-surface-dark border-none rounded-lg pl-10 pr-4 py-2 text-sm focus:ring-1 focus:ring-primary w-48 text-slate-100 placeholder:text-slate-500" placeholder="Buscar..." type="text"/>
+      </div>
+      <a href="/post" class="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-lg text-sm font-bold transition-all">
+        Admin
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ── TICKER ── -->
+<div class="bg-surface-dark border-b border-white/5 overflow-hidden py-2.5">
+  <div class="flex items-center">
+    <div class="bg-primary text-white text-[10px] font-bold uppercase tracking-widest px-4 py-1 whitespace-nowrap flex-shrink-0 self-stretch flex items-center">
+      Últimas
+    </div>
+    <div class="overflow-hidden flex-1">
+      <div class="animate-ticker flex whitespace-nowrap" id="ticker-content">
+        <span class="text-slate-400 text-xs px-8 before:content-['◆'] before:mr-3 before:text-primary/70">Carregando notícias</span>
+        <span class="text-slate-400 text-xs px-8 before:content-['◆'] before:mr-3 before:text-primary/70">Aguarde</span>
+        <span class="text-slate-400 text-xs px-8 before:content-['◆'] before:mr-3 before:text-primary/70">Carregando notícias</span>
+        <span class="text-slate-400 text-xs px-8 before:content-['◆'] before:mr-3 before:text-primary/70">Aguarde</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<main class="flex-1 max-w-7xl mx-auto w-full px-6 md:px-20 py-10">
+
+  <!-- HERO -->
+  <section class="mb-16" id="hero-section">
+    <div class="relative h-[60vh] w-full overflow-hidden rounded-xl bg-surface-dark flex items-center justify-center">
+      <span class="text-slate-600 text-sm tracking-widest">
+        <span class="spinning">◌</span>&nbsp; Carregando...
+      </span>
+    </div>
+  </section>
+
+  <!-- POSTS GRID -->
+  <section class="mb-12" id="posts-section" style="display:none">
+    <div class="flex items-center justify-between mb-8">
+      <h3 class="text-2xl font-bold tracking-tight">Últimas Publicações</h3>
+      <span class="text-xs text-slate-500 uppercase tracking-widest" id="posts-count"></span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="posts-grid"></div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="bg-surface-dark rounded-xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-10">
+    <div class="flex-1 space-y-4 text-center md:text-left">
+      <h3 class="text-3xl font-black">Fique por dentro.</h3>
+      <p class="text-slate-400 max-w-md mx-auto md:mx-0 font-light">Receba as principais notícias diretamente no seu e-mail. Sem spam, só o que importa.</p>
+    </div>
+    <div class="flex-1 w-full max-w-md">
+      <form class="flex flex-col sm:flex-row gap-3" onsubmit="return false">
+        <input class="flex-1 bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:outline-none placeholder:text-slate-600" placeholder="Seu e-mail" type="email"/>
+        <button class="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-lg font-bold transition-all" type="submit">Assinar</button>
+      </form>
+      <p class="text-[10px] text-slate-500 mt-4 text-center md:text-left uppercase tracking-tighter italic">Cancele quando quiser.</p>
+    </div>
+  </section>
+
+  <!-- EMPTY -->
+  <div id="empty-msg" style="display:none" class="text-center py-32 text-slate-600 text-sm tracking-widest uppercase">
+    Nenhum post publicado ainda.
+  </div>
+
+  <!-- ERROR -->
+  <div id="error-msg" style="display:none" class="text-center py-32 text-red-500/50 text-sm tracking-widest uppercase">
+    Erro ao conectar ao servidor.
+  </div>
+
+</main>
+
+<!-- ── FOOTER ── -->
+<footer class="mt-20 border-t border-white/5 bg-background-dark py-12 px-6 md:px-20">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-12">
+    <div class="max-w-xs">
+      <div class="flex items-center gap-2 mb-6">
+        <span class="material-symbols-outlined text-primary">newspaper</span>
+        <span class="text-lg font-black uppercase tracking-tighter">O Diário</span>
+      </div>
+      <p class="text-slate-500 text-sm leading-relaxed">Jornalismo independente e comprometido com os fatos. Cobrindo o que molda o Brasil e o mundo.</p>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-12 md:gap-24">
+      <div class="flex flex-col gap-4">
+        <h5 class="text-xs font-bold uppercase tracking-widest text-slate-100">Editorias</h5>
+        <ul class="flex flex-col gap-2 text-sm text-slate-400">
+          <li><a class="hover:text-primary transition-colors" href="#">Política</a></li>
+          <li><a class="hover:text-primary transition-colors" href="#">Economia</a></li>
+          <li><a class="hover:text-primary transition-colors" href="#">Tecnologia</a></li>
+          <li><a class="hover:text-primary transition-colors" href="#">Cultura</a></li>
+        </ul>
+      </div>
+      <div class="flex flex-col gap-4">
+        <h5 class="text-xs font-bold uppercase tracking-widest text-slate-100">Institucional</h5>
+        <ul class="flex flex-col gap-2 text-sm text-slate-400">
+          <li><a class="hover:text-primary transition-colors" href="#">Sobre nós</a></li>
+          <li><a class="hover:text-primary transition-colors" href="#">Contato</a></li>
+          <li><a class="hover:text-primary transition-colors" href="#">Anuncie</a></li>
+        </ul>
+      </div>
+      <div class="flex flex-col gap-4">
+        <h5 class="text-xs font-bold uppercase tracking-widest text-slate-100">Redes</h5>
+        <ul class="flex flex-col gap-2 text-sm text-slate-400">
+          <li><a class="hover:text-primary transition-colors" href="#">Instagram</a></li>
+          <li><a class="hover:text-primary transition-colors" href="#">Twitter / X</a></li>
+          <li><a class="hover:text-primary transition-colors" href="#">YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto mt-16 pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] text-slate-600 uppercase tracking-widest">
+    <p>© <span id="year"></span> O Diário. Todos os direitos reservados.</p>
+    <div class="flex gap-6">
+      <a href="#" class="hover:text-slate-400 transition-colors">Privacidade</a>
+      <a href="#" class="hover:text-slate-400 transition-colors">Termos</a>
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<script>
+  const API = 'http://localhost:3000'
+  document.getElementById('year').textContent = new Date().getFullYear()
+
+  function truncate(str, n) {
+    return str && str.length > n ? str.slice(0, n) + '…' : (str || '')
+  }
+
+  function formatDate(str) {
+    if (!str) return ''
+    const d = new Date(str)
+    return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+  }
+
+  // ── TICKER ──
+  function buildTicker(posts) {
+    if (!posts.length) return
+    const items = posts.map(p =>
+      `<span class="text-slate-400 text-xs px-8 before:content-['◆'] before:mr-3 before:text-primary/70">${truncate(p.titulo, 70)}</span>`
+    ).join('')
+    document.getElementById('ticker-content').innerHTML = items + items
+  }
+
+  // ── HERO — primeiro post, layout exato do template ──
+  function buildHero(posts) {
+    const section = document.getElementById('hero-section')
+    if (!posts.length) { section.style.display = 'none'; return }
+
+    const p = posts[0]
+
+    const bgStyle = p.imagem
+      ? `background-image: linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.2) 50%, rgba(10,10,10,0) 100%), url('${p.imagem}'); background-size: cover; background-position: center;`
+      : `background: linear-gradient(135deg, #1A1714 0%, #2d1a10 60%, #1A1714 100%);`
+
+    section.innerHTML = `
+      <div class="relative h-[60vh] w-full overflow-hidden rounded-xl group">
+        <div class="absolute inset-0" style="${bgStyle}"></div>
+        <div class="absolute bottom-0 left-0 p-8 md:p-16 max-w-3xl">
+          <div class="flex gap-3 mb-6">
+            <span class="bg-primary text-white text-[10px] uppercase tracking-widest font-bold px-3 py-1 rounded">Destaque</span>
+            <span class="text-slate-400 text-xs font-medium uppercase tracking-widest pt-1">${formatDate(p.createdAt)}</span>
+          </div>
+          <h2 class="text-4xl md:text-6xl font-black leading-tight mb-6">${p.titulo}</h2>
+          <p class="text-lg text-slate-300 mb-8 max-w-xl font-light leading-relaxed">${truncate(p.conteudo, 180)}</p>
+          <button class="group flex items-center gap-3 bg-white text-black px-8 py-4 rounded-lg font-bold hover:bg-primary hover:text-white transition-all">
+            Ler matéria completa
+            <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+          </button>
+        </div>
+      </div>`
+  }
+
+  // ── GRID — posts restantes, layout exato do template ──
+  function buildGrid(posts) {
+    const rest = posts.slice(1)
+    const section = document.getElementById('posts-section')
+    const grid = document.getElementById('posts-grid')
+    const countEl = document.getElementById('posts-count')
+
+    if (!rest.length) { section.style.display = 'none'; return }
+
+    countEl.textContent = `${rest.length} publicaç${rest.length === 1 ? 'ão' : 'ões'}`
+    section.style.display = 'block'
+
+    grid.innerHTML = rest.map((p, i) => {
+      const thumbHtml = p.imagem
+        ? `<div class="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-500" style="background-image: url('${p.imagem}')"></div>`
+        : `<div class="w-full h-full flex items-center justify-center text-slate-700 text-4xl">📰</div>`
+
+      return `
+        <div class="flex flex-col group cursor-pointer animate-fade-up" style="animation-delay: ${i * 0.07}s">
+          <div class="aspect-[16/10] overflow-hidden rounded-lg mb-4 bg-surface-dark">
+            ${thumbHtml}
+          </div>
+          <div class="flex flex-col gap-3">
+            <span class="text-primary text-[10px] uppercase tracking-widest font-bold">Publicação</span>
+            <h4 class="text-xl font-bold leading-snug group-hover:text-primary transition-colors">${p.titulo}</h4>
+            <p class="text-slate-400 text-sm line-clamp-2 font-light leading-relaxed">${truncate(p.conteudo, 140)}</p>
+            <div class="flex items-center gap-4 mt-2">
+              <div class="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[14px]">calendar_today</span>
+              </div>
+              <span class="text-xs text-slate-500">${formatDate(p.createdAt)}</span>
+            </div>
+          </div>
+        </div>`
+    }).join('')
+  }
+
+  // ── LOAD ──
+  async function carregarPosts() {
+    try {
+      const res = await fetch(`${API}/posts`)
+      if (!res.ok) throw new Error()
+      const posts = await res.json()
+
+      if (!posts.length) {
+        document.getElementById('hero-section').style.display = 'none'
+        document.getElementById('empty-msg').style.display = 'block'
+        return
+      }
+
+      buildTicker(posts)
+      buildHero(posts)
+      buildGrid(posts)
+    } catch {
+      document.getElementById('hero-section').style.display = 'none'
+      document.getElementById('error-msg').style.display = 'block'
+    }
+  }
+
+  carregarPosts()
+</script>
+</body>
+</html>

@@ -5,8 +5,39 @@ const app = express();
 app.use(express.json());
 
 app.get("/", (req, res) => {
-  res.sendFile(process.cwd() + "/index.html");
+  res.sendFile(process.cwd() + "/pagina/home.html");
 });
+
+app.get("/post", (req, res) => {
+  res.sendFile(process.cwd() + "/pagina/post.html");
+});
+
+app.get("/usuarios", (req, res) => {
+  res.sendFile(process.cwd() + "/pagina/usuarios.html");
+});
+
+app.get("/posts", async (req, res) => {
+  const posts = await prisma.post.findMany();
+  res.json(posts);
+});
+
+app.post("/posts", async (req, res) => {
+  const { titulo, conteudo, imagem } = req.body; // ← corrigido
+  const post = await prisma.post.create({
+    data: { titulo, conteudo, imagem },
+  });
+  res.json(post);
+});
+
+// Adicione também o DELETE de posts:
+app.delete("/posts/:id", async (req, res) => {
+  const { id } = req.params;
+  await prisma.post.delete({ where: { id: Number(id) } });
+  res.json({ message: "Post deleted" });
+});
+
+// E aumente o limite do JSON para imagens base64:
+app.use(express.json({ limit: "5000mb" }));
 
 app.get("/users", async (req, res) => {
   const users = await prisma.user.findMany();
